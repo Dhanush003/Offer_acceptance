@@ -2,6 +2,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import streamlit as st
+
+st.title("Talent Acquisition - Offer Acceptance")
+st.write("Analysis on SYNTHETIC data (not real company data)")
 
 # 1. Create sample data
 rng = np.random.default_rng(42)
@@ -26,10 +30,8 @@ df["hike_band"] = pd.cut(df["salary_hike_pct"], [0, 15, 25, 35, 50],
 df["delay_band"] = pd.cut(df["interview_delay_days"], [0, 7, 14, 21, 30],
                           labels=["1-7", "8-14", "15-21", "22-30"])
 
-
 def acceptance_rate(column):
     return df.groupby(column, observed=True)["accepted"].mean() * 100
-
 
 rates = {
     "Salary hike": acceptance_rate("hike_band"),
@@ -37,9 +39,11 @@ rates = {
     "Interview delay (days)": acceptance_rate("delay_band"),
 }
 
-print(f"Overall acceptance rate: {df['accepted'].mean():.1%}")
+# CHANGED: print -> st.write (so it shows in Streamlit)
+st.subheader(f"Overall acceptance rate: {df['accepted'].mean():.1%}")
 for name, values in rates.items():
-    print(f"\nAcceptance % by {name}:\n{values.round(1).to_string()}")
+    st.write(f"Acceptance % by {name}:")
+    st.write(values.round(1))
 
 # 3. Charts
 fig, axes = plt.subplots(2, 2, figsize=(12, 9))
@@ -61,4 +65,6 @@ ax.legend()
 
 plt.tight_layout()
 plt.savefig("offer_acceptance.png", dpi=150)
-plt.show()
+
+# CHANGED: plt.show() -> st.pyplot(fig) (this fixes blank grey screen)
+st.pyplot(fig)
